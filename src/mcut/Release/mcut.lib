@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name mcut.lib
+asset-name mcut.lib.cheap-lfs-d2fd7d6a424b.deflate
 size 54896806
 sha256 d2fd7d6a424b8a4ad0cc83718acbd3d88b0649b32e1de401168ccf8527908ef4
+part-deflate d2fd7d6a424b8a4ad0cc83718acbd3d88b0649b32e1de401168ccf8527908ef4 54896806 7179197 mcut.lib.cheap-lfs-d2fd7d6a424b.deflate
