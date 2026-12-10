@@ -1,0 +1,7 @@
+version desktop-material/cheap-lfs/v1
+release-tag bambu-build-20260723-1105-41718cda
+asset-name libslic3r_gui.lib
+size 3004580038
+sha256 4d14adee135ee1c76434124faa51879db58dfb69081164b167786bae3d67d82d
+part-deflate 387b1a1bce6e69da652351e6a9bf63960332ed64caac46de9782da7485e5b329 1610612736 253674003 libslic3r_gui.lib.part001.cheap-lfs-387b1a1bce6e.deflate
+part-deflate 8b13a8db5702d8dcc0c2975e95376b7f628c48e9352cdc09d775c30a8d9dfcc5 1393967302 231940535 libslic3r_gui.lib.part002.cheap-lfs-8b13a8db5702.deflate
