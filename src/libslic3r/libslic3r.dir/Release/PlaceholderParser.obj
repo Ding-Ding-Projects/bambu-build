@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name PlaceholderParser.obj
+asset-name PlaceholderParser.obj.cheap-lfs-ea16839cde41.deflate
 size 94657427
 sha256 ea16839cde41d13e38b89110699d84abd9e759b213c56895c3101b973be167c4
+part-deflate ea16839cde41d13e38b89110699d84abd9e759b213c56895c3101b973be167c4 94657427 6940674 PlaceholderParser.obj.cheap-lfs-ea16839cde41.deflate
