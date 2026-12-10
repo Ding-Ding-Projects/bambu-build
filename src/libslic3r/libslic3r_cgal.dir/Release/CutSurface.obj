@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name CutSurface.obj
+asset-name CutSurface.obj.cheap-lfs-a32a2bce4eb8.deflate
 size 71441365
 sha256 a32a2bce4eb8cc25f8d37d6d1a86149c7adf96c71a0400bd6f9a14b9be25785d
+part-deflate a32a2bce4eb8cc25f8d37d6d1a86149c7adf96c71a0400bd6f9a14b9be25785d 71441365 8318333 CutSurface.obj.cheap-lfs-a32a2bce4eb8.deflate
