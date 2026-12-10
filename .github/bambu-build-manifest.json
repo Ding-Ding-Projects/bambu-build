@@ -3,7 +3,7 @@
   "repository": "Ding-Ding-Projects/bambu-build",
   "releaseTag": "bambu-build-20260723-1105-41718cda",
   "expectedPayloadFileCount": 8305,
-  "expectedTotalTreeFileCount": 8309,
+  "expectedTotalTreeFileCount": 8316,
   "sourceBytes": 14809588162,
   "cheapLfsPointerCount": 16,
   "cheapLfsLogicalBytes": 9892313091,
