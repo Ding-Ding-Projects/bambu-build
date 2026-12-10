@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -27,7 +28,7 @@ jobs:
       - name: Verify Git tree, pointers, and Release assets; publish snapshot
         shell: bash
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           API_URL: ${{ github.api_url }}
           REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.sha }}
@@ -289,11 +290,83 @@ jobs:
             throw new Error(`Release inventory exceeded ${maximumReleasePages * assetsPerPage} entries.`)
           }
 
+          function normalizeReleaseBody(body) {
+            return String(body ?? '').replace(/\r\n/g, '\n').trimEnd()
+          }
+
+          function timestampMilliseconds(value, label) {
+            assert(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value), `${label} must be a UTC ISO-8601 timestamp.`)
+            const milliseconds = Date.parse(value)
+            assert(Number.isFinite(milliseconds), `${label} is not a valid timestamp.`)
+            return milliseconds
+          }
+
+          function formatDuration(startedAt, completedAt) {
+            const elapsedSeconds = Math.floor((timestampMilliseconds(completedAt, 'Workflow completion time') - timestampMilliseconds(startedAt, 'Workflow start time')) / 1000)
+            assert(elapsedSeconds >= 0, 'Workflow completion time precedes the first job start.')
+            const hours = String(Math.floor(elapsedSeconds / 3600)).padStart(2, '0')
+            const minutes = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, '0')
+            const seconds = String(elapsedSeconds % 60).padStart(2, '0')
+            return `${hours}:${minutes}:${seconds}`
+          }
+
+          function releaseBodyWithTiming(verificationSummary, startedAt, completedAt) {
+            const duration = formatDuration(startedAt, completedAt)
+            return [
+              'Validated Cheap LFS manifest snapshot. / 已驗證 Cheap LFS manifest 快照。',
+              '',
+              `Verification: ${verificationSummary}`,
+              `Workflow started: ${startedAt}`,
+              `Workflow completed: ${completedAt}`,
+              `Workflow duration: ${duration}`,
+              '',
+              `核實摘要：${verificationSummary}`,
+              `工作流程開始：${startedAt}`,
+              `工作流程完成：${completedAt}`,
+              `工作流程時間：${duration}`,
+            ].join('\n')
+          }
+
+          async function workflowJobs(filter) {
+            assert(filter === 'all' || filter === 'latest', 'Workflow job filter is invalid.')
+            const response = await jsonRequest('GET', `/repos/${repository}/actions/runs/${runId}/jobs?filter=${filter}&per_page=100`, {
+              maximumBytes: 4 * 1024 * 1024,
+            })
+            assert(response && Array.isArray(response.jobs) && response.jobs.length > 0, 'Workflow job timing is unavailable.')
+            return response.jobs
+          }
+
+          async function latestAttemptStartedAt() {
+            const jobs = await workflowJobs('latest')
+            const startedJobs = jobs
+              .filter(job => typeof job.started_at === 'string')
+              .sort((left, right) => Date.parse(left.started_at) - Date.parse(right.started_at))
+            assert(startedJobs.length > 0, 'The latest workflow attempt has no started job.')
+            timestampMilliseconds(startedJobs[0].started_at, 'First job start time')
+            return startedJobs[0].started_at
+          }
+
+          async function startedAtForPublishedRelease(publishedAt) {
+            const publishedMilliseconds = timestampMilliseconds(publishedAt, 'Release publication time')
+            const jobs = await workflowJobs('all')
+            const matchingJobs = jobs.filter(job => {
+              if (typeof job.started_at !== 'string' || typeof job.completed_at !== 'string') return false
+              const startedMilliseconds = Date.parse(job.started_at)
+              const completedMilliseconds = Date.parse(job.completed_at)
+              return Number.isFinite(startedMilliseconds) && Number.isFinite(completedMilliseconds) &&
+                startedMilliseconds <= publishedMilliseconds && publishedMilliseconds <= completedMilliseconds
+            })
+            assert(matchingJobs.length === 1, 'Could not identify exactly one workflow job covering Release publication.')
+            timestampMilliseconds(matchingJobs[0].started_at, 'Published Release job start time')
+            return matchingJobs[0].started_at
+          }
+
           async function main() {
             assert(token && token.length > 0, 'The workflow token is unavailable.')
             assert(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository), 'Repository identity is invalid.')
             assert(/^[a-f0-9]{40,64}$/.test(headSha), 'HEAD SHA is invalid.')
             assert(/^\d+$/.test(runId), 'Run identity is invalid.')
+            const workflowStartedAt = await latestAttemptStartedAt()
             assertExactKeys(manifest, [
               'schemaVersion', 'repository', 'releaseTag', 'expectedPayloadFileCount',
               'expectedTotalTreeFileCount', 'sourceBytes', 'cheapLfsPointerCount',
@@ -303,7 +376,7 @@ jobs:
             assert(manifest.repository === repository, 'Manifest repository does not match this run.')
             assert(manifest.releaseTag === 'bambu-build-20260723-1105-41718cda', 'Manifest release tag changed unexpectedly.')
             assert(manifest.expectedPayloadFileCount === 8305, 'Manifest payload count changed unexpectedly.')
-            assert(manifest.expectedTotalTreeFileCount === 8316, 'Manifest tree count changed unexpectedly.')
+            assert(manifest.expectedTotalTreeFileCount === 8320, 'Manifest tree count changed unexpectedly.')
             assert(manifest.sourceBytes === 14809588162, 'Manifest source byte count changed unexpectedly.')
             assert(manifest.cheapLfsPointerCount === 16, 'Manifest pointer count changed unexpectedly.')
             assert(manifest.cheapLfsLogicalBytes === 9892313091, 'Manifest logical byte count changed unexpectedly.')
@@ -357,7 +430,7 @@ jobs:
             assert(unpointeredLargeFiles.length === 0, 'Unpointered files at or above 50 MB: ' + unpointeredLargeFiles.slice(0, 10).map(entry => entry.path + ' (' + entry.size + ' bytes)').join(', '))
             const byPath = new Map(blobs.map(entry => [entry.path, entry]))
             assert(byPath.has('README.md') && byPath.has(manifestPath), 'Required tracked metadata is missing.')
-            const requiredDocumentation = ['AGENTS.md', 'CLOSEOUT_PROMPT.md', 'HANDOFF.md', 'ROADMAP.md', 'TRANSFER_SUMMARY.md', 'docs/features/cheap-lfs/README.md', 'docs/features/cheap-lfs/pointer-transfer.md']
+            const requiredDocumentation = ['AGENTS.md', 'CLOSEOUT_PROMPT.md', 'HANDOFF.md', 'ROADMAP.md', 'TRANSFER_SUMMARY.md', 'docs/features/cheap-lfs/README.md', 'docs/features/cheap-lfs/pointer-transfer.md', 'docs/wiki/pending/README.md', 'docs/wiki/pending/Home.md', 'docs/wiki/pending/Cheap-LFS.md', 'docs/wiki/pending/Transfer-Status.md']
             assert(requiredDocumentation.every(path => byPath.has(path)), 'Required transfer documentation is incomplete.')
             const manifestTreeEntry = byPath.get(manifestPath)
             const manifestTreeBytes = await getBlobBytes(manifestTreeEntry.sha, manifestPath)
@@ -417,14 +490,20 @@ jobs:
               }
             }
 
-            console.log(`Validated ${payloadFiles.length} payload files, ${parsedPointers.length} pointers, and ${assets.length} bounded Release assets.`)
+            const verificationSummary = `Validated ${payloadFiles.length} payload files, ${parsedPointers.length} pointers, and ${assets.length} bounded Release assets.`
+            console.log(verificationSummary)
 
             const tagName = `bambu-build-verify-${runId}`
             const releaseName = `Verified Bambu build ${runId}`
-            const releaseBody = 'Validated Cheap LFS manifest snapshot. / 已驗證 Cheap LFS manifest 快照。'
+            const releaseBodyBase = [
+              'Validated Cheap LFS manifest snapshot. / 已驗證 Cheap LFS manifest 快照。',
+              '',
+              `Verification: ${verificationSummary}`,
+            ].join('\n')
             const manifestDigest = createHash('sha256').update(manifestBytes).digest('hex')
             let tagCreatedByThisExecution = false
             let snapshotRelease = null
+            let releaseStartedAt = workflowStartedAt
             try {
               const tagState = await ensureTagReference(tagName)
               tagCreatedByThisExecution = tagState.createdByThisExecution
@@ -436,7 +515,7 @@ jobs:
                     tag_name: tagName,
                     target_commitish: headSha,
                     name: releaseName,
-                    body: releaseBody,
+                    body: releaseBodyBase,
                     draft: true,
                     prerelease: false,
                     make_latest: 'false',
@@ -452,9 +531,20 @@ jobs:
 
               safeInteger(snapshotRelease.id, 'Snapshot Release ID', 1)
               assert(snapshotRelease.tag_name === tagName, 'Snapshot Release claims the wrong deterministic tag.')
-              assert(snapshotRelease.name === releaseName && snapshotRelease.body === releaseBody, 'Snapshot Release metadata does not belong to this workflow run.')
+              assert(snapshotRelease.name === releaseName, 'Snapshot Release metadata does not belong to this workflow run.')
               assert(typeof snapshotRelease.draft === 'boolean' && snapshotRelease.prerelease === false, 'Snapshot Release state is inconsistent.')
               assert(typeof snapshotRelease.upload_url === 'string' && snapshotRelease.upload_url.includes('{?name,label}'), 'Snapshot Release upload endpoint is invalid.')
+              if (snapshotRelease.draft) {
+                assert(normalizeReleaseBody(snapshotRelease.body) === normalizeReleaseBody(releaseBodyBase), 'Draft Snapshot Release contains unexpected notes.')
+              } else {
+                releaseStartedAt = await startedAtForPublishedRelease(snapshotRelease.published_at)
+                const existingPublishedBody = releaseBodyWithTiming(verificationSummary, releaseStartedAt, snapshotRelease.published_at)
+                assert(
+                  normalizeReleaseBody(snapshotRelease.body) === normalizeReleaseBody(releaseBodyBase) ||
+                    normalizeReleaseBody(snapshotRelease.body) === normalizeReleaseBody(existingPublishedBody),
+                  'Published Snapshot Release notes do not match its verified workflow timing.',
+                )
+              }
 
               let snapshotAssets = await listReleaseAssets(snapshotRelease.id)
               assert(snapshotAssets.length <= 1, 'Snapshot Release contains unexpected assets.')
@@ -498,11 +588,21 @@ jobs:
                 })
               }
               assert(snapshotRelease.draft === false && snapshotRelease.tag_name === tagName && snapshotRelease.id > 0, 'Snapshot Release was not published correctly.')
+              timestampMilliseconds(snapshotRelease.published_at, 'Final Release publication time')
+              const finalReleaseBody = releaseBodyWithTiming(verificationSummary, releaseStartedAt, snapshotRelease.published_at)
+              if (normalizeReleaseBody(snapshotRelease.body) !== normalizeReleaseBody(finalReleaseBody)) {
+                snapshotRelease = await jsonRequest('PATCH', `/repos/${repository}/releases/${snapshotRelease.id}`, {
+                  json: { body: finalReleaseBody },
+                  maximumBytes: 2 * 1024 * 1024,
+                })
+              }
+              assert(normalizeReleaseBody(snapshotRelease.body) === normalizeReleaseBody(finalReleaseBody), 'Snapshot Release timing notes failed readback.')
 
               const finalReference = await getTagReference(tagName)
               assert(finalReference !== null && await peelTagReference(finalReference, tagName) === headSha, 'Published snapshot tag no longer resolves to the validated HEAD.')
               const finalRelease = await findReleaseByTag(tagName)
               assert(finalRelease !== null && finalRelease.id === snapshotRelease.id && finalRelease.draft === false, 'Exactly one published snapshot Release could not be proven.')
+              assert(finalRelease.published_at === snapshotRelease.published_at && normalizeReleaseBody(finalRelease.body) === normalizeReleaseBody(finalReleaseBody), 'Published Snapshot Release timing failed final readback.')
               console.log(`Proved exactly one verified snapshot Release for workflow run ${runId}: ${tagName}`)
             } catch (error) {
               if (tagCreatedByThisExecution && snapshotRelease === null) {

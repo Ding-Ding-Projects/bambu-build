@@ -1,8 +1,8 @@
 # Bambu build / Bambu 編譯輸出
 
-This public repository contains the Bambu build snapshot from source commit `c93403ebbc275c455f0440bfeb75fa84f6599522` and demonstrates Desktop Material Cheap LFS with bounded transfer batches. The snapshot contains 8,305 build payload files representing 14,809,588,162 source bytes. Sixteen large files (9,892,313,091 logical bytes) are tracked as small pointers backed by the public release `bambu-build-20260723-1105-41718cda`; six compiler outputs add 463,629,700 logical bytes. Earlier Git history remains unchanged and still contains the original raw blobs in their historical commits.
+This public repository contains the Bambu build snapshot from source commit `c93403ebbc275c455f0440bfeb75fa84f6599522` and demonstrates Desktop Material Cheap LFS with bounded transfer batches. The snapshot contains 8,305 build payload files representing 14,809,588,162 source bytes. Sixteen large files (9,892,313,091 logical bytes), including six compiler outputs (463,629,700 logical bytes), are tracked as small pointers backed by the public release `bambu-build-20260723-1105-41718cda`. The payload release contains 38 assets totaling 11,432,992,976 bytes, including 19 raw fallback assets and 19 compressed sidecars. Earlier history remains unchanged and still contains original raw blobs in its historical commits.
 
-呢個公開 repo 係 Desktop Material Cheap LFS 同分批 push 嘅實戰測試場。四個中英雙語 commit 全部經 app UI 建立兼推送。快照有 8,305 個 build 檔，原始總量 14,809,588,162 bytes；當中 10 個大檔（邏輯大小 9,428,683,391 bytes）喺 Git 入面只係輕巧 pointer，內容放喺不可變嘅 GitHub Release `bambu-build-20260723-1105-41718cda`。
+呢個公開 repo 係 Desktop Material Cheap LFS 同分批傳送嘅實戰測試場。四個中英雙語 commit 全部經 app UI 建立兼推送。快照有 8,305 個 build 檔，原始總量 14,809,588,162 bytes；當中 16 個大檔（邏輯大小 9,892,313,091 bytes），包括六個編譯輸出（463,629,700 logical bytes），喺 Git 入面只係輕巧 pointer，內容由不可變嘅 GitHub Release `bambu-build-20260723-1105-41718cda` 支援。payload release 而家有 38 個 assets，總共 11,432,992,976 bytes，包括 19 個 raw fallback assets 同 19 個壓縮 sidecars。
 
 ## Clone and restore / Clone 同還原
 

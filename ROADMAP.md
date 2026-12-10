@@ -1,20 +1,27 @@
 # Roadmap
 
-## Transfer baseline
+## Completed transfer work
 
-- [x] Keep the destination under `Ding-Ding-Projects` with the source repository's public visibility.
-- [x] Read back source `main` at `c93403ebbc275c455f0440bfeb75fa84f6599522`.
-- [x] Read back destination tags `assets`, `bambu-build-20260723-1105-41718cda`, and `transfer-stage-01` through `transfer-stage-04`.
-- [x] Upload and read back six additional release fallback assets by exact size and SHA-256.
-- [x] Transfer the remaining build payload paths in measured stages 3 and 4 below the 1.5 GB limit.
-- [x] Add six current-tree pointer records and update the Cheap LFS manifest totals.
-- [x] Add a verifier rule for unpointered current-tree files at or above 50 MB.
-- [x] Preserve the reviewed pointer and documentation update on the task ref after transferring the source tree in bounded stages.
+- [x] Preserve the public source repository and keep the destination public.
+- [x] Transfer the source history in measured stages below the 1.5 GB transfer limit.
+- [x] Read back the four source tags and preserve their exact destination SHAs.
+- [x] Preserve transfer-stage tags 01 through 04 with exact SHA readback.
+- [x] Create the destination `main` and set it as the public repository's default branch.
+- [x] Transfer the payload release assets and six additional raw fallback assets with exact size and SHA-256 readback.
+- [x] Preserve the 16-pointer manifest for 9,892,313,091 logical bytes and the 8,305-file build payload inventory.
+- [x] Transfer both remaining source manifest snapshot tags and normal releases.
+- [x] Run Cheap LFS compression: six new sidecars, zero raw-retained outcomes, and zero failed outcomes.
+- [x] Run post-compression manifest verification on `main` at `fb6dab7b58acef9ecd222a1722ae92e1307ec669`.
+- [x] Record the completed verifier release's actual start, publication, and duration values.
 
 ## Remaining transfer work
 
-- [ ] Publish the current tracked-file count correction: 8,316 total files and 8,305 build payload files, then read back a passing manifest verifier run.
-- [ ] Transfer source `main` and create the destination `main` ref with the pointer and documentation update.
-- [ ] Transfer the two remaining source manifest snapshot tags and normal releases.
-- [ ] Read back the Cheap LFS compression run and verify the final pointer assets on `main`.
-- [ ] Update `TRANSFER_SUMMARY.md` with final refs, asset inventory, and verification results.
+- [ ] Publish the verifier timing change and 8,320-file manifest update, then read back the follow-up run with 8,305 payload files, 16 pointers, and 38 bounded release assets.
+- [ ] Finish the README, handoff, transfer summary, and copy-ready continuation record with the follow-up workflow result.
+- [ ] Preserve the prepared wiki pages in `docs/wiki/pending/`; publish them only after a first wiki page exists, then read back page content and navigation.
+- [ ] Push the reviewed task update, integrate it into destination `main`, and verify the exact default-branch readback.
+- [ ] Update issue #1 and the linked Project with the final verified commit, workflow links, release data, and remaining external limits.
+
+## Verification limits
+
+No project test suite was run. The current manifest verifier run confirms 8,305 payload files, 16 pointers, and 38 bounded Release assets; it does not prove build, runtime, or installer behavior.
