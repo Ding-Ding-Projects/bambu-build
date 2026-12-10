@@ -305,8 +305,8 @@ jobs:
             assert(manifest.expectedPayloadFileCount === 8305, 'Manifest payload count changed unexpectedly.')
             assert(manifest.expectedTotalTreeFileCount === 8309, 'Manifest tree count changed unexpectedly.')
             assert(manifest.sourceBytes === 14809588162, 'Manifest source byte count changed unexpectedly.')
-            assert(manifest.cheapLfsPointerCount === 10, 'Manifest pointer count changed unexpectedly.')
-            assert(manifest.cheapLfsLogicalBytes === 9428683391, 'Manifest logical byte count changed unexpectedly.')
+            assert(manifest.cheapLfsPointerCount === 16, 'Manifest pointer count changed unexpectedly.')
+            assert(manifest.cheapLfsLogicalBytes === 9892313091, 'Manifest logical byte count changed unexpectedly.')
             assert(Array.isArray(manifest.pointers) && manifest.pointers.length === manifest.cheapLfsPointerCount, 'Manifest pointer inventory is incomplete.')
 
             const pointerPaths = new Set()
@@ -340,7 +340,7 @@ jobs:
               logicalBytes += spec.logicalSizeInBytes
               safeInteger(logicalBytes, 'Manifest logical byte total')
             }
-            assert(rawNames.size === 13, `Expected exactly 13 unique raw fallback assets; found ${rawNames.size}.`)
+            assert(rawNames.size === 19, `Expected exactly 19 unique raw fallback assets; found ${rawNames.size}.`)
             assert(logicalBytes === manifest.cheapLfsLogicalBytes, 'Manifest logical byte total is inconsistent.')
 
             const commit = await jsonRequest('GET', `/repos/${repository}/git/commits/${headSha}`, { maximumBytes: 2 * 1024 * 1024 })
@@ -352,6 +352,8 @@ jobs:
             assert(blobs.length === manifest.expectedTotalTreeFileCount, `Expected ${manifest.expectedTotalTreeFileCount} tracked files; found ${blobs.length}.`)
             const payloadFiles = blobs.filter(entry => entry.path !== 'README.md' && !entry.path.startsWith('.github/'))
             assert(payloadFiles.length === manifest.expectedPayloadFileCount, `Expected ${manifest.expectedPayloadFileCount} payload files; found ${payloadFiles.length}.`)
+            const unpointeredLargeFiles = blobs.filter(entry => entry.size >= 50_000_000 && !pointerPaths.has(entry.path))
+            assert(unpointeredLargeFiles.length === 0, 'Unpointered files at or above 50 MB: ' + unpointeredLargeFiles.slice(0, 10).map(entry => entry.path + ' (' + entry.size + ' bytes)').join(', '))
             const byPath = new Map(blobs.map(entry => [entry.path, entry]))
             assert(byPath.has('README.md') && byPath.has(manifestPath), 'Required tracked metadata is missing.')
             const manifestTreeEntry = byPath.get(manifestPath)

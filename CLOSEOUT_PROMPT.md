@@ -1,0 +1,7 @@
+# Closeout prompt
+
+Continue the public Bambu build transfer from `Ding-Ding-Projects/bambu-build`.
+
+Source `main` is `c93403ebbc275c455f0440bfeb75fa84f6599522`. The destination currently has the initial tags plus `transfer-stage-01` through `transfer-stage-04`, and no `main` ref. Stages 3 and 4 are present at `f451b4ee5dd81243d764b4bd5361375239ff9e11` and `d9500a5f7333e2d99528b7c95193b71e215fe23f`, with measured packs of 921,921,804 and 959,839,779 bytes. The normal payload release has 32 assets totaling 11,383,967,535 bytes. Six added release fallback assets were read back with the expected byte sizes and SHA-256 values. The current working change set adds six Cheap LFS pointers, updates `.github/bambu-build-manifest.json` and `.github/workflows/verify-bambu-build.yml`, and adds transfer documentation. The local manifest and pointer check passed for 16 pointers representing 9,892,313,091 logical bytes and 19 raw fallback assets.
+
+Review and stage only the intended pointer, manifest, verifier, and documentation changes. Preserve existing local materialized build outputs and do not include them in the transfer change. Transfer the remaining source history in measured batches, create destination `main` with the pointer update without rewriting source history, read back the verifier and Cheap LFS compression results, transfer the two remaining source manifest snapshot releases, and record final evidence in `TRANSFER_SUMMARY.md`. No project test suite has been run.
