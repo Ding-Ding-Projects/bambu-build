@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name OpenVDBUtils.obj
+asset-name OpenVDBUtils.obj.cheap-lfs-d80bfc74018a.deflate
 size 99377834
 sha256 d80bfc74018af3d2a9fd01d1f3295cea386cc305c621815810747ae1e98d6e10
+part-deflate d80bfc74018af3d2a9fd01d1f3295cea386cc305c621815810747ae1e98d6e10 99377834 8597637 OpenVDBUtils.obj.cheap-lfs-d80bfc74018a.deflate
