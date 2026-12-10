@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name libslic3r_cgal.pdb
+asset-name libslic3r_cgal.pdb.cheap-lfs-e1bcdaf14794.deflate
 size 79040512
 sha256 e1bcdaf14794aaf339ae43e6eb2e11f11ec5cb2f47f328d5558194dce2eb4441
+part-deflate e1bcdaf14794aaf339ae43e6eb2e11f11ec5cb2f47f328d5558194dce2eb4441 79040512 9779112 libslic3r_cgal.pdb.cheap-lfs-e1bcdaf14794.deflate
