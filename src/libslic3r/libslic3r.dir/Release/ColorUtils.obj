@@ -1,5 +1,6 @@
 version desktop-material/cheap-lfs/v1
 release-tag bambu-build-20260723-1105-41718cda
-asset-name ColorUtils.obj
+asset-name ColorUtils.obj.cheap-lfs-cc800eb6f251.deflate
 size 64215756
 sha256 cc800eb6f251bf84beae6a6160e544bcfdf23ff89341cb4120cb948031e17a6b
+part-deflate cc800eb6f251bf84beae6a6160e544bcfdf23ff89341cb4120cb948031e17a6b 64215756 8210488 ColorUtils.obj.cheap-lfs-cc800eb6f251.deflate
