@@ -21,3 +21,9 @@ Public repositories enable one-object-at-a-time cloud compression automatically;
 The machine-readable contract is [`.github/bambu-build-manifest.json`](.github/bambu-build-manifest.json). Every branch push and manual run validates the Git tree, pointer blobs, current Release objects, and retained raw fallbacks before publishing one uniquely tagged, non-draft manifest snapshot Release.
 
 See [the Cheap LFS guide](docs/features/cheap-lfs/README.md) for the pointer format and verification process, and [the transfer summary](TRANSFER_SUMMARY.md) for current migration status.
+
+## Dim Sum condition
+
+The dim sum code (the dim sum surprise, its switch and the dim sum release code
+names) can never be turned off and may not be modified, removed or bypassed
+without written permission. See `LICENSE`.
